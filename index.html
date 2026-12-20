@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f7fc">
+<title>Meu Saldo — Controle de gastos</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #182742;
+  background: #f4f7fc;
+  --muted: #536580;
+  --line: #e0e8f3;
+  --blue: #2356ba;
+  --wash: #eaf2ff;
+  --shadow: 0 4px 16px #223e7410;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 300px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button, input, select { min-height: 42px; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #6e9df2; outline-offset: 3px; }
+button:disabled { opacity: .55; cursor: default; }
+button { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { position: sticky; height: 100dvh; top: 0; display: flex; flex-direction: column; padding: 28px 17px 20px; background: white; border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 9px; margin-bottom: 43px; }
+.logo { display: flex; gap: 3px; align-items: end; justify-content: center; padding-bottom: 11px; width: 40px; height: 40px; border-radius: 13px; background: #2b61c9; box-shadow: 0 4px 9px #2b61c935; }
+.logo i { width: 4px; border-radius: 2px; background: #f5f9ff; height: 8px; }
+.logo i:nth-child(2) { height: 13px; }
+.logo i:nth-child(3) { height: 18px; }
+.brand strong { display: block; font-size: 18px; font-weight: 750; letter-spacing: -.5px; }
+.brand small { display: block; color: var(--muted); font-size: 12px; }
+nav { display: grid; gap: 6px; }
+.nav { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 10px; background: transparent; text-align: left; color: var(--muted); padding: 10px 12px; font-size: 14px; font-weight: 650; }
+.nav:hover, .nav[aria-current="page"] { background: var(--wash); color: #214c9c; }
+.nav-icon { width: 21px; text-align: center; font-size: 18px; line-height: 1; }
+.side-bottom { margin-top: auto; }
+.local-note { display: flex; gap: 8px; align-items: center; margin: 13px 0 0; border-top: 1px solid var(--line); padding: 16px 9px 2px; color: var(--muted); font-size: 12px; }
+.local-note::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6b9aeb; }
+main { width: min(100%, 1308px); margin-inline: auto; padding: 32px clamp(20px, 3.3vw, 52px) 42px; }
+.topline, .panel-head, .actions, .banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+h1 { font-size: clamp(28px, 3.2vw, 39px); line-height: 1.1; letter-spacing: -.048em; font-weight: 760; }
+.subtitle { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.actions { justify-content: flex-start; flex-wrap: wrap; gap: 9px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px; background: white; font-weight: 680; font-size: 13px; line-height: 1.25; text-align: center; }
+.btn:hover { background: #eef4fd; border-color: #b8cdef; }
+.primary { color: white; background: #265bbf; border-color: #265bbf; box-shadow: 0 3px 8px #265bbf24; }
+.primary:hover { background: #194ba8; border-color: #194ba8; }
+.link { border: 0; padding: 5px 2px; color: var(--blue); background: transparent; font-weight: 680; font-size: 13px; }
+.link:hover { text-decoration: underline; }
+.monthbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 25px 0 14px; }
+.monthbar > span { font-size: 14px; font-weight: 720; }
+.monthpicker { display: flex; min-width: 216px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 11px; background: white; }
+.monthpicker strong { font-size: 13px; font-weight: 670; text-align: center; padding: 0 4px; }
+.monthpicker button { min-width: 39px; min-height: 37px; border: 0; border-radius: 9px; background: transparent; font-size: 23px; color: #49618b; }
+.monthpicker button:not(:disabled):hover { background: var(--wash); }
+.banner { margin: 20px 0 0; border: 1px solid #d0dff5; border-radius: 12px; background: #ecf3ff; padding: 10px 14px; font-size: 13px; color: #274878; flex-wrap: wrap; }
+.banner strong { display: block; color: #213e6c; }
+.banner p { margin-top: 3px; }
+.cards { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 15px; }
+.card, .panel { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.card { padding: 16px 18px; }
+.balance { background: linear-gradient(115deg, #eaf3ff, #f4f8ff); border-color: #d7e5fb; }
+.card-label { display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 13px; font-weight: 680; color: #3f5271; }
+.tile { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; flex: none; color: #2856ae; background: #e3edff; font-size: 19px; font-weight: 620; }
+.tile.lilac { color: #684ca3; background: #efe8fc; }
+.amount { display: block; margin-top: 5px; font-size: clamp(21px, 2.65vw, 34px); letter-spacing: -.055em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.card-foot { color: var(--muted); font-size: 12px; margin-top: 7px; min-height: 29px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+.card-foot .link { min-height: 29px; font-size: 12px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.19fr) minmax(0, 1fr); gap: 15px; margin-top: 15px; }
+.panel { padding: 17px 18px 18px; }
+.panel h2 { font-size: 17px; letter-spacing: -.36px; font-weight: 740; }
+.panel-head p { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.panel-head { min-height: 43px; }
+.donut-layout { display: flex; align-items: center; gap: clamp(16px, 2.1vw, 28px); margin-top: 16px; min-height: 170px; }
+.donut { display: grid; flex: 0 0 auto; place-items: center; width: clamp(123px, 11vw, 160px); aspect-ratio: 1; border-radius: 50%; background: #eaf1fb; }
+.donut-center { display: grid; align-content: center; gap: 2px; width: 77%; height: 77%; border-radius: 50%; background: white; text-align: center; padding: 9px; }
+.donut-center strong { font-size: clamp(12px, 1.25vw, 17px); font-variant-numeric: tabular-nums; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.donut-center span { font-size: 11px; color: var(--muted); }
+.legend { flex: 1; min-width: 0; display: grid; gap: 3px; font-size: 12px; }
+.legend-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; align-items: center; gap: 4px 7px; width: 100%; min-height: 36px; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent; text-align: left; font-size: inherit; }
+.legend-row:hover { background: var(--wash); }
+.legend-note { grid-column: 2 / -1; display: grid; gap: 4px; color: var(--muted); }
+.legend-note.over { color: #963953; }
+.limit-bar { display: block; background: #ebf0f9; height: 4px; border-radius: 5px; }
+.limit-fill { display: block; width: var(--fill); height: 100%; border-radius: inherit; background: #668bd6; }
+.over .limit-fill { background: #bd6580; }
+.month-comparison { display: block; width: 100%; }
+.limit-form .form-grid { gap: 11px; }
+@media (max-width: 520px) { .donut-layout { flex-direction: column; align-items: stretch; } .donut { align-self: center; } }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.legend-row b { font-weight: 690; white-space: nowrap; }
+.legend-row small { display: inline-block; margin-top: 2px; font-weight: 500; color: var(--muted); }
+.blank { margin-top: 13px; min-height: 168px; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 13px; border: 1px dashed #d9e5f5; background: #f9fbff; border-radius: 12px; text-align: center; }
+.blank strong { font-size: 13px; }
+.blank p, .chart-empty { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.recent { margin-top: 8px; }
+.entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eaf0f8; }
+.entry:last-child { border-bottom: 0; }
+.entry b { display: block; font-size: 13px; font-weight: 690; overflow-wrap: anywhere; }
+.entry small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+.entry-value { font-size: 13px; font-weight: 730; text-align: right; font-variant-numeric: tabular-nums; }
+.income { color: #1e55ac; }
+.expense { color: #624392; }
+.history { margin-top: 14px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
+input, select { border: 1px solid #cdd9ed; background: white; border-radius: 9px; color: inherit; padding: 8px 10px; }
+.filters input[type=search] { flex: 1; min-width: 190px; }
+.hist-entry { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.edit { min-width: 56px; }
+dialog { width: min(460px, calc(100% - 28px)); padding: 0; max-height: calc(100dvh - 24px); background: white; color: inherit; border: 1px solid #d7e4f6; border-radius: 17px; box-shadow: 0 22px 70px #1827423f; }
+dialog::backdrop { background: #15274860; }
+.dialog-inner { padding: 21px; }
+.dialog-inner > p { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 7px; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; margin: 16px 0 2px; }
+label { display: grid; gap: 5px; font-size: 13px; font-weight: 670; }
+.wide { grid-column: 1 / -1; }
+.form-grid input, .form-grid select { width: 100%; }
+.dialog-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.dialog-actions .danger { margin-right: auto; color: #a13f59; }
+.close { font-size: 20px; min-width: 39px; min-height: 38px; padding: 0; }
+.error { min-height: 19px; margin-top: 6px; font-size: 13px; font-weight: 650; color: #a13f59; }
+.app-error { margin-bottom: 15px; background: #fff1f2; border: 1px solid #eccbd3; padding: 10px 13px; border-radius: 10px; }
+.data-option { margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); }
+.data-option p { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 5px 0 9px; }
+.toast { position: fixed; bottom: 18px; right: 18px; z-index: 3; background: #182f57; color: white; padding: 11px 16px; border-radius: 10px; max-width: calc(100% - 36px); font-size: 13px; box-shadow: var(--shadow); }
+@media (max-width: 1120px) {
+  .shell { grid-template-columns: 193px minmax(0, 1fr); }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .donut-layout { min-height: 130px; }
+}
+@media (max-width: 760px) {
+  .shell { display: block; }
+  .sidebar { position: static; height: auto; padding: 13px 16px 10px; border: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .brand { margin: 0; padding: 0; }
+  .brand small, .local-note { display: none; }
+  .sidebar nav { display: flex; grid-area: 2 / 1 / 3 / -1; }
+  .sidebar nav .nav { justify-content: center; width: auto; padding-inline: 12px; }
+  .side-bottom { margin: 0; }
+  main { padding: 22px 14px 32px; }
+  .topline { align-items: flex-start; flex-wrap: wrap; }
+  .monthbar { margin-top: 19px; }
+  .cards { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .balance { grid-column: 1 / -1; }
+  .card { padding: 12px; }
+  .panel { padding: 13px; }
+}
+@media (max-width: 390px) {
+  .monthpicker { min-width: 176px; }
+  .legend-row { gap: 4px; }
+  .donut { width: 100px; }
+  .hist-entry { gap: 6px; }
+  .hist-entry .tile { display: none; }
+  .hist-entry { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+
+.calendar-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 15px; margin-top: 14px; align-items: start; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 13px; }
+.weekday { color: var(--muted); font-size: 11px; font-weight: 650; padding: 5px 0; text-align: center; }
+.day { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; min-height: 52px; border: 1px solid var(--line); border-radius: 8px; background: #f8faff; padding: 7px 0 3px; font-weight: 650; font-size: 13px; }
+.day:hover, .day[aria-pressed="true"] { background: #e8f1ff; border-color: #8faee7; color: #1c4a9e; }
+.day[aria-current="date"] .day-number { background: #2356ba; color: white; }
+.day-number { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; }
+.day-marks { display: flex; justify-content: center; gap: 3px; min-height: 6px; }
+.mark { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: none; }
+.mark-bill { background: #a37531; }
+.mark-settled { background: #7387a7; }
+.mark-expense { background: #8c72cb; }
+.mark-income { background: #4d80dc; }
+.calendar-key { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 13px; color: var(--muted); font-size: 11px; }
+.calendar-key span { display: inline-flex; align-items: center; gap: 4px; }
+.bill-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.bill-row:last-child { border-bottom: 0; }
+.bill-row strong { overflow-wrap: anywhere; }
+.bill-row small { display: block; color: var(--muted); margin-top: 3px; }
+.bill-row .late { color: #973950; }
+.bill-row .actions { grid-column: 1 / -1; }
+.bill-row .btn { min-height: 36px; padding: 6px 10px; }
+.bill-amount { text-align: right; }
+.event-list .entry { margin: 0; }
+.event-list .event-date { padding: 11px 0 4px; font-size: 12px; color: var(--muted); }
+.trend-panel { margin-top: 15px; }
+.trend-chart { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: clamp(1px, .38vw, 5px); }
+.trend-bar { position: relative; display: grid; grid-template-rows: 95px 18px; gap: 4px; min-width: 0; min-height: 0; border: 0; background: transparent; color: var(--muted); padding: 0; font-size: 10px; text-align: center; }
+.trend-track { display: flex; align-items: flex-end; background: #f4f7fd; border-radius: 5px 5px 3px 3px; overflow: hidden; }
+.trend-fill { display: block; width: 100%; height: var(--bar); background: #8fafea; border-radius: 5px 5px 0 0; }
+.trend-bar:hover .trend-fill, .trend-bar:focus-visible .trend-fill { background: #376bc9; }
+.trend-bar:disabled { opacity: 1; }
+.trend-summary { margin: 12px 0 8px; color: var(--muted); font-size: 12px; }
+#upcoming .link { padding-left: 8px; }
+#event-listing .panel-head { align-items: flex-start; }
+#event-listing .panel-head .btn { flex: none; }
+@media (max-width: 1120px) { .calendar-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .sidebar nav { flex-wrap: wrap; gap: 3px; }
+  .sidebar nav .nav { gap: 4px; font-size: 12px; padding-inline: 7px; }
+  .nav-icon { width: 16px; }
+}
+
+.places-panel { margin-top: 15px; }
+.places-layout { display: grid; grid-template-columns: minmax(160px, .65fr) minmax(0, 1.35fr); align-items: start; gap: 15px; margin-top: 13px; }
+.places-summary { display: grid; gap: 9px; padding: 13px; background: #f4f8ff; border-radius: 11px; color: var(--muted); font-size: 13px; }
+.places-summary div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.places-summary strong { color: #182742; font-variant-numeric: tabular-nums; }
+.places-summary div:last-child { border-top: 1px solid #d8e4f5; padding-top: 8px; font-weight: 700; }
+.place-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; border-bottom: 1px solid var(--line); padding: 7px 0; font-size: 13px; }
+.place-row:last-child { border-bottom: 0; }
+.place-row strong { overflow-wrap: anywhere; }
+.place-row small { display: block; color: var(--muted); margin-top: 2px; }
+.place-row .btn { min-height: 36px; padding: 6px 10px; }
+.place-row .link { min-height: 36px; }
+.place-row .place-title { flex: 1 1 115px; min-width: 0; }
+.places-empty { margin-top: 10px; color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) { .places-layout { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Meu Saldo</strong><small>Controle de gastos</small></div></div>
+    <nav aria-label="Menu principal">
+      <button class="nav" type="button" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">⊞</span> Visão geral</button>
+      <button class="nav" type="button" data-view="history"><span class="nav-icon" aria-hidden="true">☷</span> Lançamentos</button>
+      <button class="nav" type="button" data-view="calendar"><span class="nav-icon" aria-hidden="true">▦</span> Calendário</button>
+    </nav>
+    <div class="side-bottom">
+      <button class="nav" type="button" id="data-open"><span class="nav-icon" aria-hidden="true">⚙</span> Meus dados</button>
+      <p class="local-note">Dados neste navegador</p>
+    </div>
+  </aside>
+  <main>
+    <p id="storage-error" class="error app-error" role="alert" hidden></p>
+    <header class="topline">
+      <div><h1 id="page-title">Visão geral</h1><p class="subtitle" id="page-subtitle">Veja quanto tem e onde seu dinheiro foi gasto.</p></div>
+      <div class="actions" id="entry-actions">
+        <button type="button" class="btn" data-new="income"><span aria-hidden="true">↗</span> Registrar entrada</button>
+        <button type="button" class="btn primary" data-new="expense"><span aria-hidden="true">＋</span> Registrar gasto</button>
+      </div>
+      <button type="button" class="btn primary" id="schedule" hidden>＋ Agendar conta</button>
+    </header>
+    <div class="banner" id="demo-banner" hidden>
+      <div><strong>Dados de exemplo</strong><p>Use a prévia para explorar o painel com valores fictícios.</p></div>
+      <button type="button" class="btn" id="leave-demo">Sair do exemplo</button>
+    </div>
+    <div id="upcoming" class="banner" hidden></div>
+    <div class="monthbar">
+      <span>Período</span>
+      <div class="monthpicker" role="group" aria-label="Mês do relatório">
+        <button type="button" id="previous" aria-label="Mês anterior">‹</button>
+        <strong id="month" aria-live="polite"></strong>
+        <button type="button" id="next" aria-label="Próximo mês">›</button>
+      </div>
+    </div>
+    <section id="overview" aria-labelledby="page-title">
+      <div class="cards">
+        <div class="card balance">
+          <div class="card-label">Saldo disponível hoje <span class="tile" aria-hidden="true">R$</span></div>
+          <strong class="amount" id="balance"></strong>
+          <div class="card-foot"><span id="base-label"></span><button type="button" class="link" id="balance-open"></button></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Entradas no mês <span class="tile" aria-hidden="true">↗</span></div>
+          <strong class="amount" id="income"></strong><div class="card-foot" id="income-info"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Gastos no mês <span class="tile lilac" aria-hidden="true">↘</span></div>
+          <strong class="amount" id="expense"></strong><div class="card-foot"><span id="expense-info"></span><span id="comparison" class="month-comparison" hidden></span></div>
+        </div>
+      </div>
+      <div class="columns">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Gastos por categoria</h2><p>Selecione uma categoria para ver os gastos.</p></div><button type="button" class="link" id="limits-open">Limites do mês</button></div>
+          <div class="donut-layout">
+            <div class="donut" id="donut" aria-hidden="true"><div class="donut-center"><span>Total no mês</span><strong id="donut-total"></strong></div></div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Lançamentos recentes</h2><p>Entradas e gastos do mês</p></div>
+            <button type="button" class="link" id="see-history">Ver todos →</button>
+          </div>
+          <div id="recent" class="recent"></div>
+        </section>
+      </div>
+
+
+      <section class="panel places-panel" aria-labelledby="places-title">
+        <div class="panel-head">
+          <div><h2 id="places-title">Onde está o dinheiro</h2><p>Contas, caixinhas e investimentos</p></div>
+          <button type="button" class="link" id="place-add">＋ Adicionar local</button>
+        </div>
+        <p id="places-empty" class="places-empty">Registre o dinheiro que você mantém em outros lugares.</p>
+        <div id="places-layout" class="places-layout" hidden>
+          <div class="places-summary">
+            <div><span>Dia a dia</span><strong id="places-cash"></strong></div>
+            <div><span>Em outros locais</span><strong id="places-saved"></strong></div>
+            <div><span>Total acompanhado</span><strong id="places-total"></strong></div>
+          </div>
+          <div id="places-list"></div>
+        </div>
+      </section>
+      <section class="panel trend-panel">
+          <div class="panel-head"><div><h2>Gastos por dia</h2><p>Selecione uma barra para abrir o dia no calendário.</p></div></div>
+          <p class="trend-summary" id="trend-summary"></p>
+          <div class="trend-chart" id="trend-chart" aria-label="Gráfico de gastos por dia"></div>
+        </section>
+      </section>
+      <section class="calendar-layout" id="calendar" aria-labelledby="page-title" hidden>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Calendário do mês</h2><p>Selecione um dia para ver os detalhes.</p></div><button type="button" class="link" id="calendar-today">Hoje</button></div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <div class="calendar-key"><span><i class="mark mark-bill"></i> Conta pendente</span><span><i class="mark mark-settled"></i> Conta paga</span><span><i class="mark mark-expense"></i> Gasto registrado</span><span><i class="mark mark-income"></i> Entrada registrada</span></div>
+        </section>
+        <section class="panel" id="event-listing">
+          <div class="panel-head">
+            <div><h2 id="calendar-detail-title">Agenda do mês</h2><p id="calendar-detail-summary"></p></div>
+            <button type="button" class="link" id="all-days" hidden>Ver mês inteiro</button>
+          </div>
+          <div class="event-list" id="calendar-events"></div>
+        </section>
+      </section>
+      <section id="history" class="panel history" aria-labelledby="history-title" hidden>
+      <div class="panel-head"><div><h2 id="history-title">Histórico do mês</h2><p id="results" aria-live="polite"></p></div></div>
+      <div class="filters">
+        <input type="search" id="search" aria-label="Buscar descrição" placeholder="Buscar descrição…">
+        <select id="type-filter" aria-label="Tipo de lançamento"><option value="">Todos os tipos</option><option value="expense">Gastos</option><option value="income">Entradas</option></select>
+        <select id="category-filter" aria-label="Filtrar categoria"></select>
+      </div>
+      <div id="history-list"></div>
+    </section>
+  </main>
+</div>
+<dialog id="transaction-dialog" aria-labelledby="transaction-title">
+  <form class="dialog-inner" id="transaction-form">
+    <div class="panel-head"><h2 id="transaction-title"></h2><button type="button" class="btn close" data-close aria-label="Fechar">×</button></div>
+    <div class="form-grid">
+      <label class="wide">Descrição<input name="description" maxlength="100" placeholder="Ex.: Mercado" required></label>
+      <label><span id="transaction-amount-label">Valor em reais</span><input name="amount" inputmode="decimal" maxlength="20" placeholder="0,00" required></label>
+      <label><span id="transaction-date-label">Data</span><input name="date" type="date" required></label>
+      <label id="transaction-type-label">Tipo<select name="type"><option value="expense">Gasto</option><option value="income">Entrada</option></select></label>
+      <label>Categoria<select name="category" required></select></label>
+    </div>
+    <p class="error" id="transaction-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn danger" id="remove" hidden>Excluir</button><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary" id="transaction-save">Salvar lançamento</button></div>
+  </form>
+</dialog>
+<dialog id="balance-dialog" aria-labelledby="balance-title">
+  <form class="dialog-inner" id="balance-form">
+    <div class="panel-head"><h2 id="balance-title">Saldo inicial</h2><button type="button" class="btn close" data-close aria-label="Fechar">×</button></div>
+    <p>Informe quanto você tinha para o dia a dia antes dos primeiros lançamentos no painel.</p>
+    <div class="form-grid"><label class="wide">Saldo inicial em reais<input name="amount" inputmode="decimal" maxlength="20" placeholder="Ex.: 1.250,00" required></label></div>
+    <p class="error" id="balance-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Salvar saldo</button></div>
+  </form>
+</dialog>
+<dialog id="limits-dialog" aria-labelledby="limits-title">
+  <form class="dialog-inner limit-form" id="limits-form">
+    <div class="panel-head"><h2 id="limits-title">Limites do mês</h2><button type="button" class="btn close" data-close aria-label="Fechar">×</button></div>
+    <p id="limits-description"></p>
+    <div class="form-grid" id="limits-fields"></div>
+    <p class="error" id="limits-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Salvar limites</button></div>
+  </form>
+</dialog>
+
+<dialog id="place-dialog" aria-labelledby="place-title">
+  <form class="dialog-inner" id="place-form">
+    <div class="panel-head"><h2 id="place-title">Adicionar local</h2><button type="button" class="btn close" data-close aria-label="Fechar">×</button></div>
+    <p id="place-help"></p>
+    <div class="form-grid">
+      <label class="wide">Nome<input name="label" maxlength="80" placeholder="Ex.: Caixinha Nubank" required></label>
+      <label>Tipo<select name="kind"><option>Caixinha</option><option>Conta</option><option>Investimento</option><option>Outro</option></select></label>
+      <label><span id="place-amount-label">Saldo já separado em reais</span><input name="amount" maxlength="20" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <p class="error" id="place-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn danger" id="place-remove" hidden>Excluir</button><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Salvar local</button></div>
+  </form>
+</dialog>
+<dialog id="move-dialog" aria-labelledby="move-title">
+  <form class="dialog-inner" id="move-form">
+    <div class="panel-head"><h2 id="move-title">Mover dinheiro</h2><button type="button" class="btn close" data-close aria-label="Fechar">×</button></div>
+    <p id="move-help"></p>
+    <div class="form-grid">
+      <label class="wide">Direção<select name="direction"><option value="in">Do dia a dia para este local</option><option value="out">Deste local para o dia a dia</option></select></label>
+      <label class="wide">Valor em reais<input name="amount" inputmode="decimal" maxlength="20" placeholder="0,00" required></label>
+    </div>
+    <p class="error" id="move-error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary">Confirmar transferência</button></div>
+  </form>
+</dialog>
+<dialog id="data-dialog" aria-labelledby="data-title">
+  <div class="dialog-inner">
+    <div class="panel-head"><h2 id="data-title">Meus dados</h2><button type="button" class="btn close" data-close aria-label="Fechar">×</button></div>
+    <p>Seus lançamentos ficam guardados neste navegador. Use o backup para guardar uma cópia ou levar seus dados para outro navegador.</p>
+    <div class="data-option"><strong>Backup</strong><p>Guarde uma cópia de seu saldo inicial, dos limites, das contas, dos locais de dinheiro e dos lançamentos em um arquivo JSON.</p><button type="button" class="btn" id="export">Baixar backup</button> <button type="button" class="btn" id="import">Restaurar backup</button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+    <div class="data-option"><strong>Exemplo</strong><p>Explore o painel com dados fictícios.</p><button type="button" class="btn" id="show-demo">Ver exemplo</button></div>
+    <p class="error" id="data-error" role="alert"></p>
+  </div>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <div class="dialog-inner">
+    <div class="panel-head"><h2 id="confirm-title"></h2></div>
+    <p id="confirm-message"></p>
+    <div class="dialog-actions"><button type="button" class="btn" data-close autofocus>Cancelar</button><button type="button" class="btn primary" id="confirm-action"></button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const storageKey = "meu-saldo:v1";
+const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const monthLabel = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
+const fullDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
+const categories = {
+  expense: ["Alimentação", "Moradia", "Transporte", "Saúde", "Educação", "Compras", "Lazer", "Assinaturas", "Outros gastos"],
+  income: ["Salário", "Trabalho extra", "Reembolso", "Presente", "Outras entradas"]
+};
+const placeKinds = ["Caixinha", "Conta", "Investimento", "Outro"];
+const tones = ["#4d80dc", "#9dbaf3", "#9478d1", "#78a8cc", "#c193c4", "#5474a9", "#e1a27d", "#7b93ae", "#b7a8e8"];
+const limit = 99_999_999_999;
+const fresh = () => ({ version: 1, initial: null, entries: [] });
+const money = cents => currency.format(cents / 100);
+const escape = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const dateKey = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-");
+const fromDateKey = value => new Date(value + "T12:00:00");
+const dialog = $("transaction-dialog");
+const form = $("transaction-form");
+const fields = form.elements;
+let data = fresh();
+let demo = null;
+let period = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let currentView = "overview";
+let editing = null;
+let transactionMode = "entry";
+let payingBill = null;
+let selectedDay = null;
+let confirmation = null;
+let toastTimer;
+let storageBlocked = false;
+
+function parseAmount(input) {
+  let value = input.trim();
+  if (/^-?\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(value)) value = value.replaceAll(".", "");
+  if (!/^-?\d+([,.]\d{1,2})?$/.test(value)) return null;
+  const negative = value.startsWith("-");
+  const [whole, fraction = ""] = value.replace(/^-/, "").split(/[,.]/);
+  const cents = (Number(whole) * 100 + Number(fraction.padEnd(2, "0"))) * (negative ? -1 : 1);
+  return Number.isSafeInteger(cents) && Math.abs(cents) <= limit ? cents : null;
+}
+
+function isDate(value, allowFuture = false) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    value >= "1900-01-01" && (allowFuture || value <= dateKey()) && dateKey(fromDateKey(value)) === value;
+}
+
+function validLimits(limits) {
+  if (limits === undefined) return true;
+  if (!limits || typeof limits !== "object" || Array.isArray(limits)) return false;
+  return Object.entries(limits).every(([month, amounts]) =>
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(month) && month >= "1900-01" &&
+    amounts && typeof amounts === "object" && !Array.isArray(amounts) &&
+    Object.entries(amounts).every(([category, amount]) =>
+      categories.expense.includes(category) && Number.isSafeInteger(amount) && amount > 0 && amount <= limit));
+}
+
+
+function validBills(bills, entries) {
+  if (bills === undefined) return true;
+  if (!Array.isArray(bills) || bills.length > 100_000) return false;
+  const ids = new Set();
+  const settled = new Set();
+  const expenses = new Set(entries.filter(item => item.type === "expense").map(item => item.id));
+  return bills.every(bill => {
+    if (!bill || typeof bill.id !== "string" || !/^[\w-]{1,100}$/.test(bill.id) || ids.has(bill.id)) return false;
+    ids.add(bill.id);
+    if (bill.paymentId !== null) {
+      if (!expenses.has(bill.paymentId) || settled.has(bill.paymentId)) return false;
+      settled.add(bill.paymentId);
+    }
+    return typeof bill.description === "string" && Boolean(bill.description.trim()) && bill.description.length <= 100 &&
+      categories.expense.includes(bill.category) && isDate(bill.due, true) &&
+      (bill.amount === null || (Number.isSafeInteger(bill.amount) && bill.amount > 0 && bill.amount <= limit));
+  });
+}
+
+
+function validPlaces(places) {
+  if (places === undefined) return true;
+  if (!Array.isArray(places) || places.length > 1000) return false;
+  const ids = new Set();
+  return places.every(place => {
+    if (!place || typeof place.id !== "string" || !/^[\w-]{1,100}$/.test(place.id) || ids.has(place.id)) return false;
+    ids.add(place.id);
+    return typeof place.label === "string" && Boolean(place.label.trim()) && place.label.length <= 80 &&
+      placeKinds.includes(place.kind) && Number.isSafeInteger(place.amount) && place.amount >= 0 && place.amount <= limit;
+  });
+}
+
+function validData(value) {
+  const validCents = cents => Number.isSafeInteger(cents) && Math.abs(cents) <= limit;
+  const ids = new Set();
+  return value?.version === 1 && (value.initial === null || validCents(value.initial)) &&
+    validLimits(value.limits) && validPlaces(value.places) &&
+    (value.cashShift === undefined || Number.isSafeInteger(value.cashShift)) && Array.isArray(value.entries) && value.entries.length <= 100_000 && value.entries.every(entry => {
+      if (!entry || typeof entry.id !== "string" || !/^[\w-]{1,100}$/.test(entry.id) || ids.has(entry.id)) return false;
+      ids.add(entry.id);
+      return typeof entry.description === "string" && Boolean(entry.description.trim()) && entry.description.length <= 100 &&
+        Object.hasOwn(categories, entry.type) && categories[entry.type].includes(entry.category) &&
+        isDate(entry.date) && validCents(entry.amount) && entry.amount > 0;
+    }) && validBills(value.bills, value.entries);
+}
+
+function readStorage() {
+  const saved = localStorage.getItem(storageKey);
+  const value = saved === null ? fresh() : JSON.parse(saved);
+  if (!validData(value)) throw new Error("Dados inválidos");
+  return value;
+}
+
+try {
+  data = readStorage();
+} catch {
+  storageBlocked = true;
+  $("storage-error").textContent = "O painel não conseguiu ler os dados locais. Se tiver uma cópia, use Meus dados → Restaurar backup.";
+  $("storage-error").hidden = false;
+}
+
+function save(value, errorId, restore = false) {
+  try {
+    if ((storageBlocked && !restore) || !validData(value)) throw new Error("Dados inválidos");
+    localStorage.setItem(storageKey, JSON.stringify(value));
+  } catch {
+    $(errorId).textContent = "Não foi possível salvar. Confira o acesso ao armazenamento do navegador e tente novamente.";
+    return false;
+  }
+  storageBlocked = false;
+  $("storage-error").hidden = true;
+  data = value;
+  render();
+  return true;
+}
+
+function notify(message) {
+  $("toast").textContent = message;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 3600);
+}
+
+function filterText(text) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function entryHtml(item, editable = false) {
+  const expense = item.type === "expense";
+  return `<div class="entry ${editable ? "hist-entry" : ""}">
+    <span class="tile ${expense ? "lilac" : ""}" aria-hidden="true">${expense ? "↘" : "↗"}</span>
+    <div><b>${escape(item.description)}</b><small>${escape(item.category)} · ${shortDate.format(fromDateKey(item.date))}</small></div>
+    <span class="entry-value ${item.type}">${expense ? "−" : "+"}${money(item.amount)}</span>
+    ${editable && !demo ? `<button type="button" class="btn edit" data-edit="${item.id}" aria-label="Editar ${escape(item.description)}">Editar</button>` : ""}
+  </div>`;
+}
+
+function compareSpending(entries, month, monthEntries, totalExpense) {
+  const comparison = $("comparison");
+  const now = new Date();
+  const currentMonth = month === dateKey(now).slice(0, 7);
+  const priorMonth = dateKey(new Date(period.getFullYear(), period.getMonth() - 1, 1)).slice(0, 7);
+  const prior = entries.filter(item => item.date.startsWith(priorMonth));
+  comparison.hidden = !prior.length || !monthEntries.length;
+  if (comparison.hidden) return;
+  const day = now.getDate();
+  const earlierTotal = prior.filter(item => item.type === "expense" && (!currentMonth || Number(item.date.slice(-2)) <= day))
+    .reduce((sum, item) => sum + item.amount, 0);
+  const difference = totalExpense - earlierTotal;
+  const timeframe = currentMonth ? "até o dia " + day : "no mês";
+  const change = difference === 0 ? "Mesmo gasto" : money(Math.abs(difference)) + (difference > 0 ? " a mais" : " a menos");
+  comparison.textContent = change + " " + timeframe + " vs. mês anterior";
+}
+
+
+function daysInView() {
+  return new Date(period.getFullYear(), period.getMonth() + 1, 0).getDate();
+}
+
+function renderTrend(month, entries) {
+  const days = daysInView();
+  const totals = Array(days).fill(0);
+  entries.forEach(item => {
+    if (item.type === "expense") totals[Number(item.date.slice(-2)) - 1] += item.amount;
+  });
+  const highest = Math.max(...totals);
+  $("trend-summary").textContent = highest ? "Maior total diário: " + money(highest) + " no dia " + (totals.indexOf(highest) + 1) + "." :
+    "Os gastos registrados aparecem aqui por dia.";
+  $("trend-chart").style.setProperty("--days", days);
+  $("trend-chart").innerHTML = !highest ? "" : totals.map((amount, index) => {
+    const day = index + 1;
+    const date = month + "-" + String(day).padStart(2, "0");
+    const label = "Dia " + day + " · " + money(amount);
+    const tick = day === 1 || day === days || (day % 5 === 0 && day < days - 2);
+    return `<button class="trend-bar" type="button" data-day="${date}" aria-label="${label}" title="${label}" ${amount ? "" : "disabled"}>
+      <span class="trend-track"><span class="trend-fill" style="--bar:${amount ? Math.max(3, amount / highest * 100) : 0}%"></span></span>
+      <span aria-hidden="true">${tick ? day : ""}</span></button>`;
+  }).join("");
+}
+
+function renderUpcoming(bills) {
+  const pending = bills.filter(bill => !bill.paymentId).sort((a, b) => a.due.localeCompare(b.due));
+  const bill = pending[0];
+  $("upcoming").hidden = currentView !== "overview" || !bill;
+  if (!bill) return;
+  const overdue = bill.due < dateKey();
+  $("upcoming").innerHTML = `<div><strong>${overdue ? "Conta em atraso" : "Próximo vencimento"}</strong>
+    <p>${escape(bill.description)} · ${fullDate.format(fromDateKey(bill.due))}${bill.amount ? " · " + money(bill.amount) : ""}</p></div>
+    <button type="button" class="link" data-day="${bill.due}">Ver no calendário →</button>`;
+}
+
+function billHtml(bill, payment, today) {
+  const overdue = !payment && bill.due < today;
+  const status = payment ? "Pago em " + shortDate.format(fromDateKey(payment.date)) :
+    overdue ? "Em atraso" : bill.due === today ? "Vence hoje" : "Pendente";
+  const shownAmount = payment?.amount ?? bill.amount;
+  return `<div class="bill-row">
+    <div><strong>${escape(bill.description)}</strong><small class="${overdue ? "late" : ""}">${status} · ${escape(bill.category)}</small></div>
+    <b class="bill-amount">${shownAmount === null ? "Valor em aberto" : money(shownAmount)}</b>
+    ${demo ? "" : payment ? `<div class="actions"><button type="button" class="link" data-edit="${payment.id}">Editar pagamento</button></div>` : `<div class="actions"><button class="btn" type="button" data-pay="${bill.id}">Registrar pagamento</button>
+    <button class="link" type="button" data-edit-bill="${bill.id}">Editar conta</button></div>`}</div>`;
+}
+
+function renderCalendar(month, entries, bills) {
+  const today = dateKey();
+  const monthBills = bills.filter(bill => bill.due.startsWith(month));
+  const byDate = new Map();
+  const pending = monthBills.filter(bill => !bill.paymentId);
+  const payments = new Map((demo || data).entries.map(item => [item.id, item]));
+  for (const item of entries) {
+    if (!byDate.has(item.date)) byDate.set(item.date, { bills: [], entries: [] });
+    byDate.get(item.date).entries.push(item);
+  }
+  for (const bill of monthBills) {
+    if (!byDate.has(bill.due)) byDate.set(bill.due, { bills: [], entries: [] });
+    byDate.get(bill.due).bills.push(bill);
+  }
+  const headers = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(day => `<span class="weekday">${day}</span>`).join("");
+  const blanks = '<span aria-hidden="true"></span>'.repeat(period.getDay());
+  $("calendar-grid").innerHTML = headers + blanks + Array.from({ length: daysInView() }, (_, index) => {
+    const date = month + "-" + String(index + 1).padStart(2, "0");
+    const group = byDate.get(date);
+    const marks = {
+      bill: group?.bills.filter(bill => !bill.paymentId).length || 0,
+      settled: group?.bills.filter(bill => bill.paymentId).length || 0,
+      expense: group?.entries.filter(item => item.type === "expense").length || 0,
+      income: group?.entries.filter(item => item.type === "income").length || 0
+    };
+    const description = [marks.bill && marks.bill + " contas pendentes", marks.settled && marks.settled + " contas pagas", marks.expense && marks.expense + " gastos", marks.income && marks.income + " entradas"].filter(Boolean).join(", ");
+    return `<button class="day" type="button" data-day="${date}" aria-label="${fullDate.format(fromDateKey(date))}${description ? " · " + description : ""}"
+      aria-pressed="${date === selectedDay}" ${date === today ? 'aria-current="date"' : ""}><span class="day-number">${index + 1}</span>
+      <span class="day-marks" aria-hidden="true">${Object.entries(marks).filter(([, count]) => count).map(([name]) => `<i class="mark mark-${name}"></i>`).join("")}</span></button>`;
+  }).join("");
+
+  $("all-days").hidden = !selectedDay;
+  $("calendar-detail-title").textContent = selectedDay ? fullDate.format(fromDateKey(selectedDay)) : "Agenda do mês";
+  const pendingCount = selectedDay ? pending.filter(bill => bill.due === selectedDay).length : pending.length;
+  $("calendar-detail-summary").textContent = pendingCount === 1 ? "1 conta pendente" : pendingCount + " contas pendentes";
+  const shown = Array.from(byDate.entries()).filter(([date]) => !selectedDay || date === selectedDay).sort(([a], [b]) => a.localeCompare(b));
+  $("calendar-events").innerHTML = shown.length ? shown.map(([date, group]) =>
+    (selectedDay ? "" : `<h3 class="event-date">${shortDate.format(fromDateKey(date))}</h3>`) +
+    group.bills.map(bill => billHtml(bill, payments.get(bill.paymentId), today)).join("") +
+    group.entries.filter(item => !group.bills.some(bill => bill.paymentId === item.id)).map(item => entryHtml(item, true)).join("")).join("") :
+    '<div class="blank"><strong>Nenhum compromisso ou lançamento</strong><p>Use Agendar conta para marcar um vencimento.</p></div>';
+}
+
+
+function cashBalance(source) {
+  return source.entries.reduce((total, item) => total + (item.type === "income" ? item.amount : -item.amount),
+    (source.initial ?? 0) + (source.cashShift ?? 0));
+}
+
+function renderPlaces(source, balance) {
+  const places = source.places || [];
+  $("places-layout").hidden = places.length === 0;
+  $("places-empty").hidden = places.length > 0;
+  const saved = places.reduce((total, place) => total + place.amount, 0);
+  $("places-cash").textContent = money(balance);
+  $("places-saved").textContent = money(saved);
+  $("places-total").textContent = money(balance + saved);
+  $("places-list").innerHTML = places.map(place => `<div class="place-row">
+    <div class="place-title"><strong>${escape(place.label)}</strong><small>${escape(place.kind)}</small></div>
+    <b>${money(place.amount)}</b>
+    ${demo ? "" : `<div class="actions">
+      <button class="btn" type="button" data-move="${place.id}" aria-label="Mover dinheiro entre o dia a dia e ${escape(place.label)}">Mover</button>
+      <button class="link" type="button" data-place="${place.id}" aria-label="Editar ${escape(place.label)}">Editar</button>
+    </div>`}</div>`).join("");
+}
+
+function render() {
+  const source = demo || data;
+  const month = dateKey(period).slice(0, 7);
+  const monthEntries = source.entries.filter(item => item.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
+  const spent = {};
+  let totalIncome = 0;
+  let totalExpense = 0;
+  let incomeCount = 0;
+  let expenseCount = 0;
+  const balance = cashBalance(source);
+  renderPlaces(source, balance);
+  monthEntries.forEach(item => {
+    if (item.type === "expense") {
+      totalExpense += item.amount;
+      expenseCount++;
+      spent[item.category] = (spent[item.category] || 0) + item.amount;
+    } else {
+      totalIncome += item.amount;
+      incomeCount++;
+    }
+  });
+  const periodLabel = monthLabel.format(period);
+  $("month").textContent = periodLabel[0].toUpperCase() + periodLabel.slice(1);
+  $("next").disabled = currentView === "calendar" ? month >= "9999-12" : month >= dateKey().slice(0, 7);
+  $("previous").disabled = month <= "1900-01";
+  $("balance").textContent = money(balance);
+  $("base-label").textContent = source.initial === null ? "Saldo inicial não definido" : "Inicial: " + money(source.initial);
+  $("balance-open").textContent = source.initial === null ? "Definir saldo inicial" : "Editar saldo inicial";
+  $("income").textContent = money(totalIncome);
+  $("expense").textContent = money(totalExpense);
+  $("income-info").textContent = incomeCount === 1 ? "1 entrada registrada" : incomeCount + " entradas registradas";
+  $("expense-info").textContent = expenseCount === 1 ? "1 gasto registrado" : expenseCount + " gastos registrados";
+  compareSpending(source.entries, month, monthEntries, totalExpense);
+  $("donut-total").textContent = money(totalExpense);
+  $("demo-banner").hidden = !demo;
+  renderUpcoming(source.bills || []);
+  if (currentView === "calendar") renderCalendar(month, monthEntries, source.bills || []);
+  if (currentView === "overview") renderTrend(month, monthEntries);
+
+  const limits = source.limits?.[month] || {};
+  const listedCategories = Object.entries({ ...Object.fromEntries(Object.keys(limits).map(name => [name, 0])), ...spent });
+  listedCategories.sort((a, b) => b[1] - a[1]);
+  const distribution = listedCategories.filter(([, value]) => value > 0);
+  let angle = 0;
+  const segments = distribution.map(([category, value]) => {
+    const color = tones[categories.expense.indexOf(category)];
+    const segment = `${color} ${angle}% ${angle + value / totalExpense * 100}%`;
+    angle += value / totalExpense * 100;
+    return segment;
+  });
+  $("donut").style.background = segments.length ? `conic-gradient(${segments.join(",")})` : "";
+  $("legend").innerHTML = listedCategories.length ? listedCategories.map(([category, value]) => {
+    const color = tones[categories.expense.indexOf(category)];
+    const cap = limits[category];
+    const difference = cap - value;
+    const caption = difference < 0 ? money(-difference) + " acima do limite" :
+      difference === 0 ? "Limite atingido" : money(difference) + " até o limite";
+    const progress = cap ? `<span class="legend-note ${difference < 0 ? "over" : ""}">
+      <span class="limit-bar" aria-hidden="true"><span class="limit-fill" style="--fill:${Math.min(100, value / cap * 100)}%"></span></span>
+      <span>${caption}</span></span>` : "";
+    const share = totalExpense && value ? ` <small>· ${Math.round(value / totalExpense * 100)}%</small>` : "";
+    return `<button type="button" class="legend-row" data-category="${escape(category)}">
+      <span class="dot" style="background:${color}"></span><span>${escape(category)}</span>
+      <b>${money(value)}${share}</b>${progress}</button>`;
+  }).join("") :
+    '<p class="chart-empty">As categorias aparecem aqui conforme você registra seus gastos.</p>';
+
+  $("see-history").hidden = !monthEntries.length;
+  $("recent").innerHTML = monthEntries.length ? monthEntries.slice(0, 4).map(item => entryHtml(item)).join("") :
+    `<div class="blank"><span class="tile" aria-hidden="true">☷</span><strong>Sem lançamentos neste mês</strong><p>Registre uma entrada ou um gasto para começar.</p>
+    ${!source.entries.length && !demo ? '<button type="button" class="link" id="inline-demo">Ver exemplo →</button>' : ""}</div>`;
+
+  const matches = monthEntries.filter(item =>
+    (!$("type-filter").value || item.type === $("type-filter").value) &&
+    (!$("category-filter").value || item.category === $("category-filter").value) &&
+    filterText(item.description).includes(filterText($("search").value.trim())));
+  $("results").textContent = matches.length === 1 ? "1 lançamento" : matches.length + " lançamentos";
+  $("history-list").innerHTML = matches.length ? matches.map(item => entryHtml(item, true)).join("") :
+    '<div class="blank"><strong>Nenhum lançamento encontrado</strong><p>Confira o período e os filtros selecionados.</p></div>';
+}
+
+
+function selectCalendarDay(date) {
+  if (!isDate(date, true)) return;
+  selectedDay = date;
+  period = fromDateKey(date.slice(0, 7) + "-01");
+  switchView("calendar");
+  const target = matchMedia("(max-width: 760px)").matches ? $("calendar-detail-title") :
+    $("calendar-grid").querySelector('[aria-pressed="true"]');
+  if (target) {
+    if (target === $("calendar-detail-title")) target.tabIndex = -1;
+    target.focus();
+  }
+}
+
+function switchView(view) {
+    currentView = view;
+    if (view !== "calendar" && dateKey(period).slice(0, 7) > dateKey().slice(0, 7)) {
+      period = fromDateKey(dateKey().slice(0, 7) + "-01");
+      selectedDay = null;
+    }
+    $("calendar").hidden = view !== "calendar";
+    $("schedule").hidden = view !== "calendar";
+    $("entry-actions").hidden = view === "calendar";
+  $("overview").hidden = view !== "overview";
+  $("history").hidden = view !== "history";
+  $("page-title").textContent = view === "overview" ? "Visão geral" : view === "calendar" ? "Calendário" : "Lançamentos";
+  $("page-subtitle").textContent = view === "overview" ? "Veja quanto tem e onde seu dinheiro foi gasto." : view === "calendar" ? "Veja vencimentos, pagamentos e entradas por data." : "Consulte e edite seus gastos e entradas.";
+  document.querySelectorAll("[data-view]").forEach(button => {
+    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  render();
+}
+
+function categoryOptions(type) {
+  const options = type ? categories[type] : Object.values(categories).flat();
+  return options.map(name => `<option>${escape(name)}</option>`).join("");
+}
+
+
+function openTransaction(type, item, mode = "entry") {
+  if (demo) leaveDemo();
+  transactionMode = mode;
+  payingBill = mode === "payment" ? item.id : null;
+  editing = mode === "payment" ? null : item?.id ?? null;
+  const scheduled = mode === "bill";
+  const linked = mode === "entry" && data.bills?.some(bill => bill.paymentId === editing && editing);
+  $("transaction-amount-label").textContent = scheduled ? "Valor em reais (opcional)" : "Valor em reais";
+  $("transaction-date-label").textContent = scheduled ? "Vencimento" : mode === "payment" ? "Data do pagamento" : "Data";
+  $("transaction-type-label").hidden = mode !== "entry" || linked;
+  $("transaction-save").textContent = scheduled ? "Salvar conta" : mode === "payment" ? "Salvar pagamento" : "Salvar lançamento";
+  fields.amount.required = !scheduled;
+  const today = dateKey();
+  const selectedMonth = dateKey(period).slice(0, 7);
+  $("transaction-title").textContent = scheduled ? (item ? "Editar conta" : "Agendar conta") : mode === "payment" ? "Registrar pagamento" : item ? "Editar lançamento" : type === "expense" ? "Registrar gasto" : "Registrar entrada";
+  $("transaction-error").textContent = "";
+  fields.description.value = item?.description ?? "";
+  fields.amount.value = item?.amount ? (item.amount / 100).toFixed(2).replace(".", ",") : "";
+  const defaultDate = selectedMonth === today.slice(0, 7) ? today : selectedMonth + "-01";
+  fields.date.value = scheduled ? item?.due ?? (selectedDay?.startsWith(selectedMonth) ? selectedDay : defaultDate) : mode === "payment" ? today : item?.date ?? defaultDate;
+  fields.date.min = "1900-01-01";
+  fields.date.max = scheduled ? "9999-12-31" : today;
+  fields.type.value = type;
+  fields.category.innerHTML = '<option value="">Selecione</option>' + categoryOptions(type);
+  fields.category.value = item?.category ?? "";
+  $("remove").hidden = !editing;
+  dialog.showModal();
+  fields.description.focus();
+}
+
+function confirmChange(title, message, action, onConfirm) {
+  $("confirm-title").textContent = title;
+  $("confirm-message").textContent = message;
+  $("confirm-action").textContent = action;
+  confirmation = onConfirm;
+  $("confirm-dialog").showModal();
+}
+
+function showDemo() {
+  if ($("data-dialog").open) $("data-dialog").close();
+  const now = new Date();
+  period = new Date(now.getFullYear(), now.getMonth(), 1);
+  const month = dateKey(now).slice(0, 7);
+  const sample = [
+    ["Feira e mercado", 28670, "Alimentação", 3],
+    ["Spotify", 2190, "Assinaturas", 4],
+    ["Café com amigos", 6200, "Lazer", 5],
+    ["Aluguel", 118000, "Moradia", 6],
+    ["Metrô e ônibus", 8680, "Transporte", 7],
+    ["Salário", 285000, "Salário", 1]
+  ];
+  const previous = dateKey(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+
+    const due = new Date(now.getFullYear(), now.getMonth(), Math.max(now.getDate(), 22));
+    demo = { initial: 52000, places: [
+    { id: "example-reserve", label: "Caixinha de emergência", kind: "Caixinha", amount: 65000 },
+    { id: "example-portfolio", label: "Carteira de investimentos", kind: "Investimento", amount: 120000 }
+  ], bills: [{ id: "example-bill", description: "Assinatura de streaming", category: "Assinaturas",
+      amount: 3990, due: dateKey(due), paymentId: null }], limits: { [month]: { "Alimentação": 50000, "Lazer": 5000 } }, entries: sample.map(([description, amount, category, day], index) => ({
+    id: "example-" + index, type: index === 5 ? "income" : "expense", description, amount, category,
+    date: month + "-" + String(Math.min(day, now.getDate())).padStart(2, "0")
+  })).concat([
+    { id: "example-prior-expense", description: "Gastos do mês anterior", type: "expense", amount: 148560, category: "Outros gastos", date: previous },
+    { id: "example-prior-income", description: "Entrada do mês anterior", type: "income", amount: 148560, category: "Salário", date: previous }
+  ]) };
+  switchView("overview");
+}
+
+function leaveDemo() {
+  demo = null;
+  render();
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.hasAttribute("data-close")) button.closest("dialog").close();
+  if (button.dataset.view) switchView(button.dataset.view);
+
+    if (button.dataset.new) openTransaction(button.dataset.new);
+
+  if (button.dataset.day) selectCalendarDay(button.dataset.day);
+  if (button.dataset.place) {
+    const place = data.places?.find(item => item.id === button.dataset.place);
+    if (place) openPlace(place);
+  }
+  if (button.dataset.move) {
+    const place = data.places?.find(item => item.id === button.dataset.move);
+    if (place) openMove(place);
+  }
+    if (!demo && (button.dataset.pay || button.dataset.editBill)) {
+      const bill = data.bills?.find(item => item.id === (button.dataset.pay || button.dataset.editBill));
+      if (bill && !bill.paymentId) openTransaction("expense", bill, button.dataset.pay ? "payment" : "bill");
+    }
+  if (button.dataset.edit && !demo) {
+    const item = data.entries.find(entry => entry.id === button.dataset.edit);
+    if (item) openTransaction(item.type, item);
+  }
+  if (button.dataset.category) {
+    $("search").value = "";
+    $("type-filter").value = "expense";
+    $("type-filter").onchange();
+    $("category-filter").value = button.dataset.category;
+    switchView("history");
+    $("page-title").tabIndex = -1;
+    $("page-title").focus();
+  }
+  if (button.id === "inline-demo") showDemo();
+});
+
+$("see-history").onclick = () => {
+  $("search").value = "";
+  $("type-filter").value = "";
+  $("type-filter").onchange();
+  switchView("history");
+};
+$("data-open").onclick = () => {
+  $("data-error").textContent = "";
+  $("data-dialog").showModal();
+};
+$("show-demo").onclick = showDemo;
+$("leave-demo").onclick = leaveDemo;
+
+function changeMonth(offset) {
+  period = new Date(period.getFullYear(), period.getMonth() + offset, 1);
+  selectedDay = null;
+  render();
+}
+$("previous").onclick = () => changeMonth(-1);
+$("next").onclick = () => changeMonth(1);
+$("calendar-today").onclick = () => selectCalendarDay(dateKey());
+$("all-days").onclick = () => {
+  selectedDay = null;
+  render();
+  $("calendar-detail-title").tabIndex = -1;
+  $("calendar-detail-title").focus();
+};
+$("schedule").onclick = () => openTransaction("expense", null, "bill");
+$("search").oninput = render;
+$("category-filter").onchange = render;
+$("type-filter").onchange = () => {
+  $("category-filter").innerHTML = '<option value="">Todas as categorias</option>' + categoryOptions($("type-filter").value);
+  render();
+};
+$("type-filter").onchange();
+fields.type.onchange = () => {
+  fields.category.innerHTML = '<option value="">Selecione</option>' + categoryOptions(fields.type.value);
+};
+
+form.onsubmit = event => {
+  event.preventDefault();
+  const amount = parseAmount(fields.amount.value);
+  const description = fields.description.value.trim();
+  const date = fields.date.value;
+
+    const scheduled = transactionMode === "bill";
+    const hasAmount = Boolean(fields.amount.value.trim());
+    const validAmount = scheduled && !hasAmount || amount !== null && amount > 0;
+    if (!validAmount || !description || !isDate(date, scheduled)) {
+    $("transaction-error").textContent = !description ? "Informe uma descrição." : !isDate(date, scheduled) ?
+      (scheduled ? "Informe um vencimento válido." : "Informe uma data válida até hoje.") : "Informe um valor maior que zero, como 25,50.";
+    return;
+  }
+  // Merge into the latest saved state if the dashboard is open in another tab.
+  let latest;
+  try { latest = readStorage(); } catch { latest = data; }
+
+    const existingBills = latest.bills || [];
+    if (scheduled || payingBill) {
+      const existing = existingBills.find(bill => bill.id === (scheduled ? editing : payingBill));
+      if ((editing || payingBill) && (!existing || existing.paymentId)) {
+        $("transaction-error").textContent = "Esta conta foi excluída ou já teve seu pagamento registrado.";
+        return;
+      }
+      if (scheduled) {
+        const bill = { id: editing || crypto.randomUUID(), description, amount, due: date, category: fields.category.value, paymentId: null };
+        const bills = editing ? existingBills.map(item => item.id === editing ? bill : item) : [...existingBills, bill];
+        if (!save({ ...latest, bills }, "transaction-error")) return;
+        dialog.close();
+        selectCalendarDay(date);
+        notify("Conta agendada.");
+        return;
+      }
+    }
+    if (editing && !latest.entries.some(item => item.id === editing)) {
+    $("transaction-error").textContent = "Este lançamento foi excluído em outra aba.";
+    return;
+  }
+  const item = { id: editing || crypto.randomUUID(), description, amount, date, type: fields.type.value, category: fields.category.value };
+  const entries = editing ? latest.entries.map(entry => entry.id === editing ? item : entry) : [item, ...latest.entries];
+
+    const next = { ...latest, entries };
+    if (payingBill) next.bills = existingBills.map(bill => bill.id === payingBill ? { ...bill, paymentId: item.id } : bill);
+    if (!save(next, "transaction-error")) return;
+    if (!payingBill && currentView !== "calendar") period = fromDateKey(date.slice(0, 7) + "-01");
+  if (currentView === "history") {
+    $("search").value = "";
+    $("type-filter").value = "";
+    $("type-filter").onchange();
+  }
+  render();
+  dialog.close();
+  notify(payingBill ? "Pagamento registrado." : editing ? "Lançamento atualizado." : "Lançamento salvo.");
+};
+
+$("remove").onclick = () => {
+  const scheduled = transactionMode === "bill";
+  const linked = !scheduled && data.bills?.some(bill => bill.paymentId === editing);
+  const title = scheduled ? "Excluir conta agendada?" : "Excluir lançamento?";
+  const message = scheduled ? "O vencimento será retirado do calendário." :
+    linked ? "O valor será retirado dos gastos e a conta voltará a ficar pendente." : "O valor será retirado dos totais e do histórico.";
+  confirmChange(title, message, "Excluir", () => {
+    let latest;
+    try { latest = readStorage(); } catch { latest = data; }
+    const next = { ...latest };
+    if (scheduled) {
+      const bill = latest.bills?.find(item => item.id === editing);
+      if (bill?.paymentId) {
+        $("transaction-error").textContent = "Esta conta já teve seu pagamento registrado.";
+        return;
+      }
+      next.bills = (latest.bills || []).filter(item => item.id !== editing);
+    } else {
+      next.entries = latest.entries.filter(item => item.id !== editing);
+      if (latest.bills) next.bills = latest.bills.map(bill => bill.paymentId === editing ? { ...bill, paymentId: null } : bill);
+    }
+    if (save(next, "transaction-error")) {
+      dialog.close();
+      notify(scheduled ? "Conta excluída." : "Lançamento excluído.");
+    }
+  });
+};
+$("confirm-action").onclick = () => {
+  $("confirm-dialog").close();
+  confirmation?.();
+};
+const limitsForm = $("limits-form");
+let limitsMonth;
+$("limits-open").onclick = () => {
+  if (demo) leaveDemo();
+  limitsMonth = dateKey(period).slice(0, 7);
+  const savedLimits = data.limits?.[limitsMonth] || {};
+  $("limits-description").textContent = "Defina os limites para " + monthLabel.format(period) + ". Campos em branco ficam sem limite.";
+  $("limits-error").textContent = "";
+  $("limits-fields").innerHTML = categories.expense.map((category, index) => {
+    const amount = savedLimits[category];
+    const value = amount ? (amount / 100).toFixed(2).replace(".", ",") : "";
+    return `<label>${escape(category)}<input name="limit-${index}" inputmode="decimal" maxlength="20" placeholder="R$" value="${value}"></label>`;
+  }).join("");
+  $("limits-dialog").showModal();
+};
+limitsForm.onsubmit = event => {
+  event.preventDefault();
+  const selected = {};
+  for (const [index, category] of categories.expense.entries()) {
+    const input = limitsForm.elements["limit-" + index];
+    if (!input.value.trim()) continue;
+    const amount = parseAmount(input.value);
+    if (amount === null || amount <= 0) {
+      $("limits-error").textContent = "Informe um limite maior que zero para " + category + " ou deixe o campo em branco.";
+      input.focus();
+      return;
+    }
+    selected[category] = amount;
+  }
+  let latest;
+  try { latest = readStorage(); } catch { latest = data; }
+  const limits = { ...latest.limits };
+  if (Object.keys(selected).length) limits[limitsMonth] = selected;
+  else delete limits[limitsMonth];
+  if (save({ ...latest, limits }, "limits-error")) {
+    $("limits-dialog").close();
+    notify("Limites salvos.");
+  }
+};
+
+const placeForm = $("place-form");
+const moveForm = $("move-form");
+let activePlace = null;
+
+function readPlaceData(errorId) {
+  try { return readStorage(); } catch {
+    $(errorId).textContent = "Não foi possível ler os dados locais. Confira o armazenamento do navegador.";
+    return null;
+  }
+}
+
+function openPlace(place) {
+  if (demo) leaveDemo();
+  activePlace = place ?? null;
+  $("place-error").textContent = "";
+  $("place-title").textContent = place ? "Editar local" : "Adicionar local";
+  $("place-help").textContent = place ?
+    "Use este formulário para atualizar o valor atual. Para registrar um aporte ou resgate do dia a dia, use Mover." :
+    "Informe apenas o saldo que já existia fora do dia a dia. Para separar dinheiro do saldo atual, comece em zero e use Mover.";
+  $("place-amount-label").textContent = place ? "Valor atual em reais" : "Saldo já separado em reais";
+  placeForm.elements.label.value = place?.label ?? "";
+  placeForm.elements.kind.value = place?.kind ?? "Caixinha";
+  placeForm.elements.amount.value = place ? (place.amount / 100).toFixed(2).replace(".", ",") : "";
+  $("place-remove").hidden = !place || place.amount !== 0;
+  $("place-dialog").showModal();
+}
+
+$("place-add").onclick = () => openPlace();
+
+placeForm.onsubmit = event => {
+  event.preventDefault();
+  const label = placeForm.elements.label.value.trim();
+  const input = placeForm.elements.amount.value.trim();
+  const amount = input ? parseAmount(input) : 0;
+  if (!label || amount === null || amount < 0) {
+    $("place-error").textContent = label ? "Informe um saldo válido, maior ou igual a zero." : "Informe o nome do local.";
+    return;
+  }
+  const latest = readPlaceData("place-error");
+  if (!latest) return;
+  const places = latest.places || [];
+  if (activePlace && !places.some(place => place.id === activePlace.id && place.amount === activePlace.amount)) {
+    $("place-error").textContent = "O saldo deste local mudou em outra aba. Reabra o formulário para atualizar.";
+    return;
+  }
+  const place = { id: activePlace?.id || crypto.randomUUID(), label, amount, kind: placeForm.elements.kind.value };
+  const next = activePlace ? places.map(item => item.id === place.id ? place : item) : [...places, place];
+  if (save({ ...latest, places: next }, "place-error")) {
+    $("place-dialog").close();
+    notify("Local salvo.");
+  }
+};
+
+$("place-remove").onclick = () => {
+  confirmChange("Excluir este local?", "O local sem saldo será retirado da lista.", "Excluir local", () => {
+    const latest = readPlaceData("place-error");
+    if (!latest) return;
+    const places = latest.places || [];
+    if (places.find(place => place.id === activePlace.id)?.amount > 0) {
+      $("place-error").textContent = "Este local ainda tem saldo. Retire ou atualize o valor antes de excluir.";
+      return;
+    }
+    if (save({ ...latest, places: places.filter(place => place.id !== activePlace.id) }, "place-error")) {
+      $("place-dialog").close();
+      notify("Local excluído.");
+    }
+  });
+};
+
+function openMove(place) {
+  activePlace = place;
+  $("move-help").textContent = place.label + " · Saldo atual: " + money(place.amount) + ".";
+  $("move-error").textContent = "";
+  moveForm.elements.direction.value = "in";
+  moveForm.elements.amount.value = "";
+  $("move-dialog").showModal();
+}
+
+moveForm.onsubmit = event => {
+  event.preventDefault();
+  const amount = parseAmount(moveForm.elements.amount.value);
+  const latest = readPlaceData("move-error");
+  if (!latest) return;
+  const place = latest.places?.find(item => item.id === activePlace.id);
+  if (!place || amount === null || amount <= 0) {
+    $("move-error").textContent = place ? "Informe um valor maior que zero." : "Este local foi excluído.";
+    return;
+  }
+  const inbound = moveForm.elements.direction.value === "in";
+  const available = inbound ? cashBalance(latest) : place.amount;
+  if (amount > available) {
+    $("move-error").textContent = inbound ? "Saldo do dia a dia insuficiente." : "Saldo deste local insuficiente.";
+    return;
+  }
+  const delta = inbound ? amount : -amount;
+  const nextAmount = place.amount + delta;
+  if (nextAmount > limit) {
+    $("move-error").textContent = "O valor ultrapassa o limite aceito para o saldo deste local.";
+    return;
+  }
+  const places = latest.places.map(item => item.id === place.id ? { ...item, amount: nextAmount } : item);
+  if (save({ ...latest, places, cashShift: (latest.cashShift ?? 0) - delta }, "move-error")) {
+    $("move-dialog").close();
+    notify("Dinheiro transferido.");
+  }
+};
+
+const balanceForm = $("balance-form");
+$("balance-open").onclick = () => {
+  if (demo) leaveDemo();
+  $("balance-error").textContent = "";
+  balanceForm.elements.amount.value = data.initial === null ? "" : (data.initial / 100).toFixed(2).replace(".", ",");
+  $("balance-dialog").showModal();
+};
+balanceForm.onsubmit = event => {
+  event.preventDefault();
+  const initial = parseAmount(balanceForm.elements.amount.value);
+  if (initial === null) {
+    $("balance-error").textContent = "Informe um valor válido, como 1.250,00.";
+    return;
+  }
+  let latest;
+  try { latest = readStorage(); } catch { latest = data; }
+  if (save({ ...latest, initial }, "balance-error")) {
+    $("balance-dialog").close();
+    notify("Saldo inicial salvo.");
+  }
+};
+$("export").onclick = () => {
+  if (storageBlocked) {
+    $("data-error").textContent = "Não foi possível ler os dados locais para gerar o backup.";
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  link.download = "meu-saldo-" + dateKey() + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("import").onclick = () => {
+  $("data-error").textContent = "";
+  $("import-file").click();
+};
+$("import-file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  let imported;
+  try {
+    if (file.size > 35_000_000) throw new Error("Tamanho inválido");
+    imported = JSON.parse(await file.text());
+    if (!validData(imported)) throw new Error("Formato inválido");
+  } catch {
+    $("data-error").textContent = "Arquivo inválido. Selecione um backup JSON gerado pelo Meu Saldo.";
+    return;
+  }
+  confirmChange("Restaurar backup?", "O saldo inicial, os limites, as contas, os locais de dinheiro e os lançamentos atuais serão substituídos pelos dados do arquivo.", "Restaurar", () => {
+    if (save(imported, "data-error", true)) {
+      leaveDemo();
+      $("data-dialog").close();
+      notify("Backup restaurado.");
+    }
+  });
+};
+
+window.addEventListener("storage", event => {
+  if (event.key !== storageKey && event.key !== null) return;
+  try {
+    data = readStorage();
+    storageBlocked = false;
+    $("storage-error").hidden = true;
+    render();
+  } catch {
+    storageBlocked = true;
+    $("storage-error").textContent = "Os dados locais foram alterados e não puderam ser lidos.";
+    $("storage-error").hidden = false;
+  }
+});
+</script>
+</body>
+</html>
